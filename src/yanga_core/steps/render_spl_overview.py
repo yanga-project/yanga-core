@@ -43,6 +43,8 @@ class OverviewVariant:
     description: str | None
     features: dict[str, Any]
     builds: list[OverviewBuild]
+    #: Report entries of the newest variant aggregated report; empty when none was built.
+    reports: list[ManifestEntry] = field(default_factory=list)
 
 
 @dataclass
@@ -68,6 +70,12 @@ def create_overview(project_name: str, manifests: list[PublishManifest]) -> SplO
         (manifest for manifest in manifests if manifest.scope == ReportScope.VARIANT and manifest.variant),
         key=lambda manifest: (manifest.variant or "", manifest.platform or "", manifest.build_type or ""),
     )
+    # Sorted by build time, so the newest manifest of a variant is the one that stays.
+    newest_aggregated = {
+        manifest.variant: manifest
+        for manifest in sorted(manifests, key=lambda manifest: manifest.build_time)
+        if manifest.scope == ReportScope.VARIANT_AGGREGATED and manifest.variant
+    }
     for variant_name, group in groupby(variant_manifests, key=lambda manifest: manifest.variant or ""):
         builds = list(group)
         # Stale builds may describe an older variant; the newest build has the current facts.
@@ -88,6 +96,7 @@ def create_overview(project_name: str, manifests: list[PublishManifest]) -> SplO
                     )
                     for build in builds
                 ],
+                reports=[entry for entry in newest_aggregated[variant_name].entries if entry.kind == PublishKind.REPORT] if variant_name in newest_aggregated else [],
             )
         )
     return overview

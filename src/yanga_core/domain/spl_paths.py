@@ -10,6 +10,8 @@ class SPLPaths(ProjectArtifactsLocator):
 
     #: Name of the reports directory inside a build scope (variant build dir, SPL build dir).
     REPORTS_DIR_NAME = "reports"
+    #: Name of the directory of a variant that holds the report over all its builds.
+    AGGREGATED_DIR_NAME = "aggregated"
 
     def __init__(
         self,
@@ -65,3 +67,9 @@ class SPLPaths(ProjectArtifactsLocator):
 
     def get_component_build_dir(self, component_name: str) -> Path:
         return self.variant_build_dir / component_name
+
+    def get_variant_aggregated_dir(self, variant_name: str) -> Path:
+        return self.variants_build_root / variant_name / self.AGGREGATED_DIR_NAME
+
+    def get_variant_aggregated_report_dir(self, variant_name: str) -> Path:
+        return self.get_variant_aggregated_dir(variant_name) / self.REPORTS_DIR_NAME

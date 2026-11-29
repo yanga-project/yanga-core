@@ -35,3 +35,11 @@ def test_execution_context_create_artifacts_locator_build_dir_is_yanga(tmp_path:
 def test_execution_context_create_artifacts_locator_build_dir_without_yanga(tmp_path: Path) -> None:
     ctx = ExecutionContext(project_root_dir=tmp_path, user_request=UserVariantRequest(None), create_yanga_build_dir=False)
     assert ctx.create_artifacts_locator().build_dir == tmp_path / "build"
+
+
+def test_spl_paths_variant_aggregated_dirs(tmp_path: Path) -> None:
+    spl_paths = SPLPaths(tmp_path, variant_name=None, platform_name=None, build_type=None)
+
+    aggregated_dir = tmp_path / ".yanga" / "build" / "variants" / "V1" / "aggregated"
+    assert spl_paths.get_variant_aggregated_dir("V1") == aggregated_dir
+    assert spl_paths.get_variant_aggregated_report_dir("V1") == aggregated_dir / "reports"

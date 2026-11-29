@@ -130,6 +130,8 @@ The project declares the product model as a top-level `feature_model:`; a platfo
 Methods:
 - `locate_artifact(name, search_paths)` — find a file by name across variant, project, and platform directories
 - `get_component_build_dir(component_name)` — returns `<variant_build_dir>/<component_name>`
+- `get_variant_aggregated_dir(variant_name)`: returns `<build_dir>/variants/<variant_name>/aggregated`
+- `get_variant_aggregated_report_dir(variant_name)`: returns the `reports` folder below it
 
 ## Artifact
 
@@ -208,6 +210,8 @@ Report data types for documentation pipelines:
 - `VariantReportData` — aggregated report data for a variant
 - `ReportData` — complete report configuration written as `report_config.json`
 
+`ReportData.scope` is a `ReportScope`: `COMPONENT`, `VARIANT` (one build), `VARIANT_AGGREGATED` (one variant over all its builds) or `SPL`. Each has a property such as `has_variant_aggregated_scope`, and the templates branch on them.
+
 `ReportRelevantFileType` categories: `DOCS`, `SOURCES`, `TEST_RESULT`, `LINT_RESULT`, `COVERAGE_RESULT`, `OTHER`, `HTML`.
 
 Each `ReportRelevantFiles` entry has `tags`, a list of free strings, empty by default. The tags place the entry in the report; the `file_type` only says how to include it. `ReportData` selects entries by tag:
@@ -228,3 +232,5 @@ yanga-core tags the entries it registers itself: `KConfigGen` registers the feat
 ## Publish manifest
 
 `PublishManifest` records what one run publishes. Next to the `commit` it carries `repository_url`, set by `get_repository_url(project_root_dir)` in `yanga_core.steps.write_publish_manifest`. The function reads the `origin` remote and returns its HTTPS form (`git@host:org/repo.git` becomes `https://host/org/repo`), without credentials. It returns `None` without git, without `origin`, or for a remote with no HTTPS form. The SPL overview passes the SPL manifest's `repository_url` to its template as `overview.repository_url`.
+
+The manifest of a variant aggregated report has the scope `VARIANT_AGGREGATED`. `BuildVariantAggregatedReports` writes it to `variants/<variant>/aggregated/publish_manifest.json` and registers it.

@@ -441,3 +441,69 @@ Tags state the facts one by one, and a template combines them.
   empty groups, and a check can warn about a tag in the template that no entry carries.
 - A tag that needs data the resolver does not keep (whether the platform selected a component)
   can only be set once yanga-core keeps that data.
+
+## Report Kinds
+
+**Decision:** the content alone decides which report it goes into: the smallest thing it is true
+for. How the content is made (written, generated, rendered from a template) does not matter.
+Content true for one variant over all its builds goes into a new report, the variant aggregated
+report, with its own scope `VARIANT_AGGREGATED`.
+
+### Why
+
+Before, yanga-core knew three scopes: component, variant (one build) and SPL. A statement such as
+"this variant is fully traced" is true only over all builds of the variant. A platform without
+tests reports every specification as untested, although another platform tests it. No scope fits
+this content, and no step read more than one build of a variant.
+
+### The shape
+
+- Five outputs, by what the content is true for:
+  - component report: one component in one build;
+  - variant report: one build (one variant, one platform, one build type);
+  - variant aggregated report: one variant over all its builds;
+  - SPL report: the whole product line, including content that collects data from several variants;
+  - SPL overview: the entry page of one SPL run, with links to all other reports. It only groups
+    the manifests (by variant and build) and computes nothing across them.
+- `ReportScope` has a fourth value, `VARIANT_AGGREGATED`, and `ReportData.has_variant_aggregated_scope`.
+  The title of such a report is the variant name.
+- The report lives in `variants/<variant>/aggregated/`, with the report itself in `reports` below
+  it. A platform cannot be named `aggregated`, because the folder sits beside the platform folders.
+- The step `BuildVariantAggregatedReports` builds one report for each variant that has a collected
+  build manifest. It has no list of variants.
+- The builds of a variant are keyed by platform, or by `<platform>/<build type>` when the manifest
+  has a build type. A build without a platform is named by its build type, or `default` when it
+  has neither. The `needs.json` of a build is the file beside the page of the first `REPORT`
+  entry of its manifest. A build without that file is left out.
+- The step merges the trace items with `sphinx-needs-trace` and writes the merged file as an entry
+  of the report data with the tag `trace-items`. The project's `conf.py` finds it with
+  `report_data.entries("trace-items")`. yanga-core does not read the `needs.json` format.
+- The step writes a publish manifest with scope `VARIANT_AGGREGATED` to
+  `variants/<variant>/aggregated/publish_manifest.json` and registers it. The overview puts the
+  `REPORT` entries of the newest such manifest of a variant into `variants[].reports`.
+
+### Rejected alternatives
+
+- A page in the SPL report. It mixes build results of one variant into content true for the whole
+  product line.
+- A plain HTML page from a Jinja template, like the overview. It needs tables and styling by hand,
+  and it looks different from the Sphinx reports.
+- A section on the SPL overview. The overview is a navigation page. A graph and long tables do not
+  fit there.
+- A list of variants in the step configuration. It would repeat the list the collected manifests
+  already give.
+- The merge code in yanga-core. yanga-core has no other use for the file formats of sphinx-needs.
+
+### Consequences
+
+- The publish run does one more Sphinx build per variant.
+- The report is a kind, not a traceability page. Other content about one variant over all its
+  builds becomes more pages in it.
+- A platform cannot be named `aggregated`, and neither can the build type of a build without a
+  platform. The step fails and names the build.
+- Two builds of one variant cannot have the same name. The step fails and names the variant and
+  the build name.
+- A `needs.json` that cannot be read ends the step with a message that names the file.
+- Without the extra `yanga-core[trace]`, or when no build wrote a `needs.json`, the report is built
+  without trace items and the step logs why.
+- The report folder is emptied before each run, so no page of an earlier run is published.

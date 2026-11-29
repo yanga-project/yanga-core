@@ -163,6 +163,37 @@ Finds every `publish_manifest.json` under the variant build root and in the SPL 
 
 ---
 
+## `BuildVariantAggregatedReports`
+
+**Module:** `yanga_core.steps.build_variant_aggregated_reports`
+
+Builds the variant aggregated report: one Sphinx report per variant over all its builds. It runs after `CollectPublishManifests`, which gives it the list of builds. It builds a report for each variant that has at least one collected build manifest.
+
+For each variant it:
+
+- empties the report folder;
+- merges the `needs.json` files of the builds with `sphinx-needs-trace` (extra `yanga-core[trace]`). A build is named by its platform, or by `<platform>/<build type>`. A build without a platform is named by its build type, or `default` when it has neither. A build without a `needs.json` beside its report page is left out;
+- writes the report config with scope `VARIANT_AGGREGATED` into the report folder. The merged file is an entry tagged `trace-items`;
+- runs Sphinx on `source_dir`;
+- writes and registers a publish manifest with one `REPORT` entry, `<root_doc>.html`.
+
+Without the extra, or without any `needs.json`, the report is built without the `trace-items` entry and the step logs why. The step fails when the first part of a build name is `aggregated`, and when two builds of one variant have the same name. It also fails when a `needs.json` cannot be read, with a message that names the file. See [Generate an SPL Report](../how-to/spl-report.md) for the `conf.py`.
+
+**Outputs:**
+
+- `<build_dir>/variants/<variant>/aggregated/needs.json`: the merged trace items, written only when trace items were merged
+- `<build_dir>/variants/<variant>/aggregated/reports/`: the report
+- `<build_dir>/variants/<variant>/aggregated/publish_manifest.json`: the manifest, with scope `VARIANT_AGGREGATED`
+
+**Configuration:**
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `source_dir` | `.` | Sphinx source directory (holds `conf.py`), relative to the project root |
+| `root_doc` | `index` | Front page of the report, passed to Sphinx as `root_doc`; the published page is `<root_doc>.html` |
+
+---
+
 ## `RenderSplOverview`
 
 **Module:** `yanga_core.steps.render_spl_overview`
@@ -171,7 +202,7 @@ Renders the project's Jinja2 template to `<build_dir>/index.html`, the SPL overv
 
 - `project_name`, `generated_at`, `commit` and `repository_url` (of the SPL documentation run; `repository_url` is empty when none was detected)
 - `documentation`: the entries of the SPL manifest (`kind`, `name`, `link`)
-- `variants`: per variant `name`, `description`, `features` (from its newest build) and `builds`; per build `platform`, `build_type`, `commit`, `build_time`, `reports` and `artifacts`
+- `variants`: per variant `name`, `description`, `features` (from its newest build) and `builds`; `reports` (the `REPORT` entries of its newest `VARIANT_AGGREGATED` manifest, empty when there is none); per build `platform`, `build_type`, `commit`, `build_time`, `reports` and `artifacts`
 
 Links are relative to the site root, so the template uses them as they are.
 
