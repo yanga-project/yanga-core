@@ -9,7 +9,7 @@ from tests.utils import assert_element_of_type
 from yanga_core.docs.sphinx import SphinxReportConfig
 from yanga_core.domain.components import Component
 from yanga_core.domain.execution_context import ExecutionContext, UserRequest, UserRequestScope, UserRequestTarget
-from yanga_core.domain.reports import ComponentReportData, ReportRelevantFiles, ReportRelevantFileType
+from yanga_core.domain.reports import ComponentReportData, ReportData, ReportRelevantFiles, ReportRelevantFileType, ReportScope
 from yanga_core.steps.generate_report_config import GenerateReportConfig
 
 
@@ -176,3 +176,14 @@ def test_generate_report_config_with_components(env_with_platform: ExecutionCont
 
 def test_always_runs(env: ExecutionContext) -> None:
     assert GenerateReportConfig(env).needs_dependency_management is False
+
+
+def test_report_data_variant_aggregated_scope(tmp_path: Path) -> None:
+    data = ReportData(project_dir=tmp_path, scope=ReportScope.VARIANT_AGGREGATED, variant_name="V1")
+
+    restored = ReportData.from_dict(json.loads(data.to_json_string()))
+
+    assert restored.scope == ReportScope.VARIANT_AGGREGATED
+    assert restored.has_variant_aggregated_scope
+    assert not (restored.has_component_scope or restored.has_variant_scope or restored.has_spl_scope)
+    assert restored.title == "V1"

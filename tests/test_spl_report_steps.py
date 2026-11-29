@@ -305,3 +305,30 @@ def test_sphinx_build_report_makes_external_links_open_in_new_tab(tmp_path: Path
 
     assert 'href="variants/V1/p1/index.html" target="_blank" rel="noopener"' in (output_root / "index.html").read_text()
     assert context.data_registry.find_data(PublishedFile) == [PublishedFile(PublishKind.REPORT, "SPL documentation", output_root / "index.html")]
+
+
+def test_create_overview_puts_the_newest_aggregated_report_on_its_variant() -> None:
+    def aggregated_manifest(variant: str, build_time: str, link: str) -> PublishManifest:
+        return PublishManifest(
+            scope=ReportScope.VARIANT_AGGREGATED,
+            build_time=build_time,
+            variant=variant,
+            entries=[ManifestEntry(PublishKind.REPORT, "Variant aggregated report", link)],
+        )
+
+    manifests = [
+        variant_manifest("V1", "p1"),
+        variant_manifest("V2", "p1"),
+        # The newest comes first: the overview must not take the last one it sees.
+        aggregated_manifest("V1", "2026-11-05T10:00:00+00:00", "variants/V1/aggregated/reports/new.html"),
+        aggregated_manifest("V1", "2026-11-04T10:00:00+00:00", "variants/V1/aggregated/reports/old.html"),
+        aggregated_manifest("V3", "2026-11-04T10:00:00+00:00", "variants/V3/aggregated/reports/index.html"),
+        PublishManifest(scope=ReportScope.SPL, build_time="t", entries=[ManifestEntry(PublishKind.REPORT, "SPL documentation", "spl/reports/index.html")]),
+    ]
+
+    overview = create_overview("MySPL", manifests)
+
+    assert [variant.name for variant in overview.variants] == ["V1", "V2"]
+    assert [entry.link for entry in overview.variants[0].reports] == ["variants/V1/aggregated/reports/new.html"]
+    assert overview.variants[1].reports == []
+    assert [entry.link for entry in overview.documentation] == ["spl/reports/index.html"]

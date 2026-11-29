@@ -24,6 +24,27 @@ Pipeline
 Pipeline Step
 : A single unit of work in the pipeline. Steps receive an `ExecutionContext` and can read/write to a shared `data_registry` for inter-step communication.
 
+Build
+: One variant on one platform with one build type.
+
+Trace item
+: One element of the trace chain: a requirement, a specification, an implementation, a test or a test result, with its links to other trace items. sphinx-needs calls it a "need".
+
+Component report
+: The report about one component in one build. It is built alone or included in the variant report of that build.
+
+Variant report
+: The report about one build: one variant, one platform, one build type.
+
+Variant aggregated report
+: The report about one variant over all its builds, on every platform and build type. Traceability is its first content. It is not the merged report of a build, which merges results across components within that build.
+
+SPL report
+: The report with content that is true for the whole product line, not for one variant. This includes content that collects data from several variants, such as component usage or feature usage.
+
+SPL overview
+: The entry page of one SPL run. It shows data about the run (commit, build time, repository) and links to all other reports, grouped by variant and build.
+
 ## Key Mechanisms
 
 ### Config Files

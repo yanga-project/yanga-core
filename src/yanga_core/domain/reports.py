@@ -148,11 +148,13 @@ class ComponentReportData(VariantReportData):
 
 
 class ReportScope(StringableEnum):
-    """The three report scopes; the single discriminator the templates branch on."""
+    """The four report scopes; the single discriminator the templates branch on."""
 
     COMPONENT = auto()
     VARIANT = auto()
     SPL = auto()
+    #: All builds of one variant (platforms, build types) merged into one report.
+    VARIANT_AGGREGATED = auto()
 
 
 @dataclass
@@ -160,7 +162,7 @@ class ReportData(BaseConfigJSONMixin):
     """
     Configuration consumed by the report generation tools (e.g., Sphinx).
 
-    One payload for all three scopes. It carries the report-relevant *generated* content
+    One payload for all four scopes. It carries the report-relevant *generated* content
     (files + references to generated HTML); authored files are toctree'd by the user directly
     in `index.md` and never appear here. For SPL it frames the SPL documentation report; the
     variants are listed by the SPL overview from the publish manifests.
@@ -192,6 +194,10 @@ class ReportData(BaseConfigJSONMixin):
     @property
     def has_spl_scope(self) -> bool:
         return self.scope == ReportScope.SPL
+
+    @property
+    def has_variant_aggregated_scope(self) -> bool:
+        return self.scope == ReportScope.VARIANT_AGGREGATED
 
     @property
     def title(self) -> str:

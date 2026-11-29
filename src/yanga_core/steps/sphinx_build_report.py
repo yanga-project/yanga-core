@@ -24,6 +24,17 @@ class SphinxBuildReportConfig(DataClassDictMixin):
     source_dir: str = "."
 
 
+def run_sphinx(execution_context: ExecutionContext, report_config_file: Path, source_dir: Path, output_dir: Path, root_doc: str | None = None) -> int:
+    """Build the report with Sphinx and fix its external links; returns the number of links fixed."""
+    execution_context.add_env_vars({SphinxConfig.REPORT_CONFIGURATION_FILE_ENV_NAME: str(report_config_file)})
+    command = [sys.executable, "-m", "sphinx", "-b", "html", *(["-D", f"root_doc={root_doc}"] if root_doc else []), str(source_dir), str(output_dir)]
+    execution_context.create_process_executor(command, cwd=execution_context.project_root_dir).execute()
+    results = fix_html_links(output_dir)
+    for failure in (result for result in results if not result.success):
+        logger.warning(failure.error_message)
+    return sum(r.fixes_count for r in results)
+
+
 class SphinxBuildReport(PipelineStep[ExecutionContext]):
     """Run sphinx-build over the project's conf.py/index.md, pointed at the generated SPL report config."""
 
@@ -50,17 +61,9 @@ class SphinxBuildReport(PipelineStep[ExecutionContext]):
         if not self.report_config_file.is_file():
             raise UserNotificationException(f"Report config not found at {self.report_config_file}; run GenerateSplReportConfig first.")
         source_dir = self.project_root_dir / self.user_config.source_dir
-        self.execution_context.add_env_vars({SphinxConfig.REPORT_CONFIGURATION_FILE_ENV_NAME: str(self.report_config_file)})
-        executor = self.execution_context.create_process_executor(
-            [sys.executable, "-m", "sphinx", "-b", "html", str(source_dir), str(self.output_root)],
-            cwd=self.project_root_dir,
-        )
-        executor.execute()
-        results = fix_html_links(self.output_root)
-        for failure in (result for result in results if not result.success):
-            self.logger.warning(failure.error_message)
+        fixes_count = run_sphinx(self.execution_context, self.report_config_file, source_dir, self.output_root)
         self.execution_context.data_registry.insert(PublishedFile(kind=PublishKind.REPORT, name="SPL documentation", path=self.output_root / "index.html"), self.get_name())
-        self.logger.info(f"Rendered SPL report to {self.output_root} ({sum(r.fixes_count for r in results)} external artifact links fixed)")
+        self.logger.info(f"Rendered SPL report to {self.output_root} ({fixes_count} external artifact links fixed)")
         return 0
 
     def get_inputs(self) -> list[Path]:
