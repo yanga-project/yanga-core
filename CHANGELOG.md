@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.19.0 (2026-11-29)
+
+### Features
+
+- Variant aggregated report kind (ycore-006) ([`bf8207f`](https://github.com/yanga-project/yanga-core/commit/bf8207f6e8148ad7714c32443ef72eab997609c8))
+
 ## v0.18.0 (2026-11-22)
 
 ### Features
