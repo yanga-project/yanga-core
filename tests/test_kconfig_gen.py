@@ -62,3 +62,13 @@ def test_features_documentation_is_tagged_as_variant_configuration(execution_con
     assert KConfigGen(execution_context).run() == 0
 
     assert [entry.tags for entry in execution_context.data_registry.find_data(ReportRelevantFiles)] == [["variant", "configuration"]]
+
+
+def test_features_documentation_title_is_variant_feature_selection(execution_context: ExecutionContext) -> None:
+    (execution_context.project_root_dir / "KConfig").write_text('config FOO\n    bool "Foo"\n    default y\n')
+    execution_context.configure_mock(data_registry=DataRegistry(), variant_feature_selection_file=None)
+    step = KConfigGen(execution_context)
+
+    assert step.run() == 0
+
+    assert step.features_doc_file.read_text().splitlines()[0] == "# Variant Feature Selection"
