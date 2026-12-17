@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.20.0 (2026-12-17)
+
+### Bug fixes
+
+- Register kconfig outputs also on skipped runs (ycore-010) ([`1c79ebd`](https://github.com/yanga-project/yanga-core/commit/1c79ebd11a3c5b01d9ca5683dbabeaea1f70059e))
+
+### Features
+
+- Keep header sources apart from compiled sources (ycore-009) ([`f7b3357`](https://github.com/yanga-project/yanga-core/commit/f7b3357ecde8edc937b33df2a7aa8611a2e4e82e))
+- Title the generated feature page variant feature selection (ycore-008) ([`d393189`](https://github.com/yanga-project/yanga-core/commit/d3931895eb049815cbc746fbfe0e57e2e9a6f8e7))
+
+### Documentation
+
+- Document the report level tags integration and container (ycore-007) ([`329b53a`](https://github.com/yanga-project/yanga-core/commit/329b53a0e9f56bcfc5c5f3d18d6529167ce1643c))
+
 ## v0.19.0 (2026-11-29)
 
 ### Features
