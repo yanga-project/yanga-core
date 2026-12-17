@@ -36,6 +36,10 @@ class Component:
     sources: list[Path] = field(default_factory=list)
     #: Located source files the component declares itself, without those of the components it integrates.
     own_sources: list[Path] = field(default_factory=list)
+    #: Located header files, kept apart from the sources the component compiles.
+    header_sources: list[Path] = field(default_factory=list)
+    #: Located header files the component declares itself, without those of the components it integrates.
+    own_header_sources: list[Path] = field(default_factory=list)
     #: Located documentation source files.
     docs_sources: list[Path] = field(default_factory=list)
     #: Resolved transitive include directories to compile this component against.
