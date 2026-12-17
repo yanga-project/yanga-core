@@ -223,7 +223,7 @@ Both keep this order: the components in `components` order, each with its entrie
 
 The generators set the tags. They follow this vocabulary, a convention and not an enum:
 
-- Level: `component`, `container`, `variant`, `overall`, plus `merged` for a merge over several components or containers. `container` covers containers (`subcomponents`) and integration components (`integrates`).
+- Level: `component`, `container`, `integration`, `variant`, `overall`, plus `merged` for a merge over several components or integrations. `integration` covers integration components (`integrates`) and the results merged over all integrations. `container` covers only a container's own entries (its documentation). A container (`subcomponents`) gets no merged results, so no merged entry carries `container`.
 - Kind: `docs`, `sources`, `test`, `coverage`, `static-analysis`, `configuration`.
 - Name: the component name, on the component's own entries.
 
