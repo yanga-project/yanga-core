@@ -144,25 +144,7 @@ class KConfigGen(PipelineStep[ExecutionContext]):
         config = kconfig.collect_config_data()
         HeaderWriter(self.header_file).write(config)
         JsonWriter(self.json_config_file).write(config)
-        # Register the JSON config file as relevant for configuring the report generation
-        self.execution_context.data_registry.insert(
-            FeaturesReportRelevantFile(provider=self.get_name(), json_config_file=self.json_config_file),
-            self.get_name(),
-        )
         FeaturesDocumentationWriter(self.features_doc_file).write(config)
-        # Register the documentation file as relevant for the variant report
-        self.execution_context.data_registry.insert(
-            ReportRelevantFiles(
-                target=UserRequest(
-                    UserRequestScope.VARIANT,
-                    target=UserRequestTarget.NONE,
-                ),
-                files_to_be_included=[self.features_doc_file],
-                file_type=ReportRelevantFileType.OTHER,
-                tags=["variant", "configuration"],
-            ),
-            self.get_name(),
-        )
         return 0
 
     def get_inputs(self) -> list[Path]:
@@ -184,3 +166,22 @@ class KConfigGen(PipelineStep[ExecutionContext]):
             ),
             self.get_name(),
         )
+        if self.kconfig_model_file.is_file():
+            # Register the JSON config file as relevant for configuring the report generation
+            self.execution_context.data_registry.insert(
+                FeaturesReportRelevantFile(provider=self.get_name(), json_config_file=self.json_config_file),
+                self.get_name(),
+            )
+            # Register the documentation file as relevant for the variant report
+            self.execution_context.data_registry.insert(
+                ReportRelevantFiles(
+                    target=UserRequest(
+                        UserRequestScope.VARIANT,
+                        target=UserRequestTarget.NONE,
+                    ),
+                    files_to_be_included=[self.features_doc_file],
+                    file_type=ReportRelevantFileType.OTHER,
+                    tags=["variant", "configuration"],
+                ),
+                self.get_name(),
+            )
