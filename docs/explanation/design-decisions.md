@@ -401,11 +401,11 @@ list of chapters, scopes or groups.
 
 ### Why
 
-A variant report holds results at several levels: one component, one container, all components
-merged, all containers merged, the variant test, and everything merged. Each new way to group them
-(platform components, external components) would add a value to a closed list in yanga-core and a
-change in every consumer of that list. The report layout also differs between projects: one reads
-by level, another by kind of result.
+A variant report holds entries at several levels: one component, one container, one integration,
+all components merged, all integrations merged, the variant test, and everything merged. Each new
+way to group them (platform components, external components) would add a value to a closed list in
+yanga-core and a change in every consumer of that list. The report layout also differs between
+projects: one reads by level, another by kind of result.
 
 Tags keep yanga-core closed for change and open for extension. A generator adds a tag; a template
 uses it. Neither needs a new yanga-core release.
@@ -424,12 +424,14 @@ Tags state the facts one by one, and a template combines them.
   registration order within each component and within the variant entries, components in report
   order, then the variant entries. The template-facing `SphinxReportConfig.files(*tags)` and
   `SphinxReportConfig.untagged()` return the toctree lines of those entries.
-- Generators set tags from a documented vocabulary. Level: `component`, `container`, `variant`,
-  `overall`, plus `merged` for a merge over several components or containers. `container` covers
-  containers (with `subcomponents`) and integration components (with `integrates`); the component
-  report data names both lists. Kind: `docs`, `sources`, `test`, `coverage`, `static-analysis`,
-  `configuration`. Name: the component's name on its own entries. The vocabulary is a convention
-  in the docs, not an enum.
+- Generators set tags from a documented vocabulary. Level: `component`, `container`,
+  `integration`, `variant`, `overall`, plus `merged` for a merge over several components or
+  integrations. `integration` covers integration components (with `integrates`) and the results
+  merged over all integrations. `container` covers only a container's own entries (its
+  documentation). A container (with `subcomponents`) gets no merged results, so no merged entry
+  carries `container`. The component report data names both lists. Kind: `docs`, `sources`,
+  `test`, `coverage`, `static-analysis`, `configuration`. Name: the component's name on its own
+  entries. The vocabulary is a convention in the docs, not an enum.
 
 ### Consequences
 
