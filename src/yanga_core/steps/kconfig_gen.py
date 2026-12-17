@@ -49,7 +49,7 @@ class FeaturesDocumentationWriter(FileWriter):
         bool_like = [e for e in elements_sorted if e.type in (ConfigElementType.BOOL, ConfigElementType.TRISTATE)]
         enabled = [e for e in bool_like if e.value in (TriState.Y, TriState.M)]
 
-        doc = DocStructure("Variant Feature Configuration")
+        doc = DocStructure("Variant Feature Selection")
 
         # Summary section
         summary_section = Section("Summary")
