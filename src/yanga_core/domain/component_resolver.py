@@ -8,6 +8,9 @@ from .components import Component, TestingBlock
 from .config import ComponentConfig, IncludeDirectoryScope, TestingBlockConfig
 from .spl_paths import SPLPaths
 
+#: Suffixes of the located files that are headers, not compiled sources.
+HEADER_SUFFIXES = (".h", ".hh", ".hpp", ".hxx")
+
 
 def resolve_include_directories(components: list[Component]) -> list[Path]:
     """
@@ -133,19 +136,25 @@ class ComponentResolver:
 
     def _resolve(self, config: ComponentConfig) -> Component:
         root = self._root_for(config)
-        sources = [root / source for source in config.sources]
+        located = [root / source for source in config.sources]
+        sources = [path for path in located if path.suffix not in HEADER_SUFFIXES]
+        header_sources = [path for path in located if path.suffix in HEADER_SUFFIXES]
         own_sources = list(OrderedDict.fromkeys(sources))
-        include_directories = self._resolve_include_directories(config, root, sources)
+        own_header_sources = list(OrderedDict.fromkeys(header_sources))
+        include_directories = self._resolve_include_directories(config, root, located)
         # An integration component compiles the integrated sources again, with everything they need to compile.
         integrated_components = self._integrated_components(config)
         for integrated in integrated_components:
             sources.extend(integrated.sources)
+            header_sources.extend(integrated.header_sources)
             include_directories.extend(integrated.include_directories)
         component = Component(
             name=config.name,
             path=root,
             sources=list(OrderedDict.fromkeys(sources)),
             own_sources=own_sources,
+            header_sources=list(OrderedDict.fromkeys(header_sources)),
+            own_header_sources=own_header_sources,
             docs_sources=[root / source for source in _declared_docs_sources(config)],
             include_directories=list(OrderedDict.fromkeys(include_directories)),
             testing=resolve_testing_blocks(config.testing, root.joinpath),

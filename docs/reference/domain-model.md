@@ -14,7 +14,7 @@ Defined in `yanga.yaml`:
 |-------|------|-------------|
 | `name` | `str` | Component name (required) |
 | `description` | `str` | Human-readable description |
-| `sources` | `list[str]` | Source file paths (relative to component location) |
+| `sources` | `list[str]` | Source file paths (relative to component location); a file ending in `.h`, `.hh`, `.hpp` or `.hxx` is a header, kept apart in `header_sources` |
 | `include_directories` | `list[IncludeDirectory]` | Include paths with `PUBLIC`/`PRIVATE` scope |
 | `required_components` | `list[str]` | Dependencies on other components |
 | `integrates` | `list[str]` | Components whose sources this component compiles again (by name, alias or container); they are not selected |
@@ -31,6 +31,8 @@ The runtime `Component` object resolves all paths and provides:
 - `name`, `path` — resolved component identity and location
 - `sources` — resolved source file paths
 - `own_sources`: the resolved sources the component declares itself, without the integrated ones
+- `header_sources`: the resolved header files listed under `sources`; they are not in `sources`, so a component with only headers has empty `sources`
+- `own_header_sources`: the resolved header files the component declares itself, without the integrated ones
 - `include_dirs` — resolved `IncludeDirectory` list
 - `testing`: `list[TestingBlock]`, the testing blocks with resolved paths
 - `test_sources`: the resolved sources of all testing blocks

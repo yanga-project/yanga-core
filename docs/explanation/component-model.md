@@ -139,7 +139,8 @@ components:
   stands for all its subcomponents), and its include directories add theirs,
   private ones and source folders included. Its `integrates` lists the names of
   the integrated components, a container replaced by its subcomponents. Its
-  `own_sources` holds only its own files.
+  `own_sources` holds only its own files. Its `header_sources` and
+  `own_header_sources` hold the headers the same way.
 - **Aliases.** A `subcomponents` or `integrates` entry may be an alias. If the
   platform already selected a component with that alias, that one is used.
   Otherwise the one declared component with that alias is used; several

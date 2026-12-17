@@ -166,6 +166,23 @@ def test_resolves_source_files_and_their_parent_include_dir() -> None:
     assert Path("prj/root/compA/src") in component.include_directories
 
 
+@pytest.mark.parametrize("suffix", [".h", ".hh", ".hpp", ".hxx"])
+def test_header_sources_are_kept_apart_from_compiled_sources(suffix: str) -> None:
+    config = ComponentConfig(name="compA", sources=["src/a.c", f"src/a{suffix}"], path=Path("compA"))
+    component = resolved(make_resolver([config]), "compA")
+
+    assert component.sources == component.own_sources == [Path("prj/root/compA/src/a.c")]
+    assert component.header_sources == component.own_header_sources == [Path(f"prj/root/compA/src/a{suffix}")]
+
+
+def test_component_with_only_headers_has_no_sources() -> None:
+    config = ComponentConfig(name="compA", sources=["src/a.h"], path=Path("compA"))
+    component = resolved(make_resolver([config]), "compA")
+
+    assert component.sources == []
+    assert component.header_sources == [Path("prj/root/compA/src/a.h")]
+
+
 def test_resolve_include_directories_aggregates_components_deduped() -> None:
     configs = [
         ComponentConfig(name="compA", required_components=["shared"], include_directories=[IncludeDirectory("inc", IncludeDirectoryScope.PUBLIC)], path=Path("a")),
@@ -299,6 +316,16 @@ def test_integration_component_compiles_integrated_sources_without_selecting_the
     assert resolved(resolver, "test_net").sources == [Path("prj/root/itest/stub.c"), Path("prj/root/tcp/tcp.c"), Path("prj/root/udp/udp.c")]
     assert resolved(resolver, "test_net").integrates == ["tcp", "udp"]
     assert resolved(resolver, "test_net").own_sources == [Path("prj/root/itest/stub.c")]
+
+
+def test_integration_component_gets_header_sources_of_integrated_components(container_configs: list[ComponentConfig]) -> None:
+    container_configs[3].sources.append("tcp.h")  # tcp
+    container_configs.append(ComponentConfig(name="test_net", integrates=["networking"], sources=["stub.c", "stub.h"], path=Path("itest")))
+    test_net = resolved(make_resolver(container_configs, selected=["test_net"]), "test_net")
+
+    assert test_net.header_sources == [Path("prj/root/itest/stub.h"), Path("prj/root/tcp/tcp.h")]
+    assert test_net.own_header_sources == [Path("prj/root/itest/stub.h")]
+    assert test_net.sources == [Path("prj/root/itest/stub.c"), Path("prj/root/tcp/tcp.c"), Path("prj/root/udp/udp.c")]
 
 
 def test_integration_component_gets_all_includes_of_integrated_components(container_configs: list[ComponentConfig]) -> None:
